@@ -1,11 +1,17 @@
 [project]
 name = "import-notebook"
 version = "0.1.0"
-description = "Add your description here"
+description = "import jupyter notebook"
 readme = "README.md"
 authors = [
     { name = "k4144", email = "github.k4144@gmail.com" }
 ]
+
+[project.urls]
+Repository = "https://github.com/k4144/import_notebook"
+Homepage = "https://github.com/k4144/import_notebook"
+Issues = "https://github.com/k4144/import_notebook/issues"
+
 requires-python = ">=3.13"
 dependencies = []
 

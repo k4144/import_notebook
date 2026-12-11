@@ -42,6 +42,12 @@ class NotebookFinder(importlib.abc.MetaPathFinder):
         for base in search_paths:
             if not isinstance(base, str):
                 continue
+            # Let PathFinder handle regular packages and .py modules first
+            if os.path.isfile(os.path.join(base, name, "__init__.py")):
+                return None
+            if os.path.isfile(os.path.join(base, f"{name}.py")):
+                return None
+
             nb_path = os.path.join(base, f"{name}.ipynb")
             if os.path.isfile(nb_path):
                 return importlib.util.spec_from_loader(
@@ -51,8 +57,15 @@ class NotebookFinder(importlib.abc.MetaPathFinder):
 
 
 def install():
-    if not any(isinstance(f, NotebookFinder) for f in sys.meta_path):
-        sys.meta_path.append(NotebookFinder())
+    if any(isinstance(f, NotebookFinder) for f in sys.meta_path):
+        return
+    # Insert right before PathFinder so .ipynb beats namespace folders
+    for i, finder in enumerate(sys.meta_path):
+        if getattr(finder, "__name__", None) == "PathFinder":
+            sys.meta_path.insert(i, NotebookFinder())
+            return
+    sys.meta_path.append(NotebookFinder())
+
 
 
 install()
